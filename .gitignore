@@ -1,5 +1,15 @@
-__pycache__/
-.env
+# Folders
+node_modules/
 .venv/
+__pycache__/
+
+# Databases & Logs
+*.db
+*.log
+
+# Jupyter Notebooks
+.ipynb_checkpoints/
+
+# OS specific files
 .DS_Store
-.node_modules
+Thumbs.db
