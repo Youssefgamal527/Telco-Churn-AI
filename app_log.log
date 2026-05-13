@@ -1,0 +1,112 @@
+2026-05-11 03:08:47,321 - ERROR - Chat error: "Could not resolve authentication method. Expected one of api_key, auth_token, or credentials to be set. Or for one of the `X-Api-Key` or `Authorization` headers to be explicitly omitted"
+Traceback (most recent call last):
+  File "D:\project\src\api\chatbot.py", line 93, in chat
+    response = client.messages.create(
+  File "C:\Users\Areej\AppData\Roaming\Python\Python39\site-packages\anthropic\_utils\_utils.py", line 294, in wrapper
+    return func(*args, **kwargs)
+  File "C:\Users\Areej\AppData\Roaming\Python\Python39\site-packages\anthropic\resources\messages\messages.py", line 1003, in create
+    return self._post(
+  File "C:\Users\Areej\AppData\Roaming\Python\Python39\site-packages\anthropic\_base_client.py", line 1374, in post
+    return cast(ResponseT, self.request(cast_to, opts, stream=stream, stream_cls=stream_cls))
+  File "C:\Users\Areej\AppData\Roaming\Python\Python39\site-packages\anthropic\_base_client.py", line 1064, in request
+    request = self._build_request(options, retries_taken=retries_taken)
+  File "C:\Users\Areej\AppData\Roaming\Python\Python39\site-packages\anthropic\_base_client.py", line 522, in _build_request
+    headers = self._build_headers(options, retries_taken=retries_taken)
+  File "C:\Users\Areej\AppData\Roaming\Python\Python39\site-packages\anthropic\_base_client.py", line 452, in _build_headers
+    self._validate_headers(headers_dict, custom_headers)
+  File "C:\Users\Areej\AppData\Roaming\Python\Python39\site-packages\anthropic\_client.py", line 385, in _validate_headers
+    raise TypeError(
+TypeError: "Could not resolve authentication method. Expected one of api_key, auth_token, or credentials to be set. Or for one of the `X-Api-Key` or `Authorization` headers to be explicitly omitted"
+2026-05-11 03:09:20,004 - ERROR - Chat error: "Could not resolve authentication method. Expected one of api_key, auth_token, or credentials to be set. Or for one of the `X-Api-Key` or `Authorization` headers to be explicitly omitted"
+Traceback (most recent call last):
+  File "D:\project\src\api\chatbot.py", line 93, in chat
+    response = client.messages.create(
+  File "C:\Users\Areej\AppData\Roaming\Python\Python39\site-packages\anthropic\_utils\_utils.py", line 294, in wrapper
+    return func(*args, **kwargs)
+  File "C:\Users\Areej\AppData\Roaming\Python\Python39\site-packages\anthropic\resources\messages\messages.py", line 1003, in create
+    return self._post(
+  File "C:\Users\Areej\AppData\Roaming\Python\Python39\site-packages\anthropic\_base_client.py", line 1374, in post
+    return cast(ResponseT, self.request(cast_to, opts, stream=stream, stream_cls=stream_cls))
+  File "C:\Users\Areej\AppData\Roaming\Python\Python39\site-packages\anthropic\_base_client.py", line 1064, in request
+    request = self._build_request(options, retries_taken=retries_taken)
+  File "C:\Users\Areej\AppData\Roaming\Python\Python39\site-packages\anthropic\_base_client.py", line 522, in _build_request
+    headers = self._build_headers(options, retries_taken=retries_taken)
+  File "C:\Users\Areej\AppData\Roaming\Python\Python39\site-packages\anthropic\_base_client.py", line 452, in _build_headers
+    self._validate_headers(headers_dict, custom_headers)
+  File "C:\Users\Areej\AppData\Roaming\Python\Python39\site-packages\anthropic\_client.py", line 385, in _validate_headers
+    raise TypeError(
+TypeError: "Could not resolve authentication method. Expected one of api_key, auth_token, or credentials to be set. Or for one of the `X-Api-Key` or `Authorization` headers to be explicitly omitted"
+2026-05-11 03:09:31,649 - ERROR - Chat error: "Could not resolve authentication method. Expected one of api_key, auth_token, or credentials to be set. Or for one of the `X-Api-Key` or `Authorization` headers to be explicitly omitted"
+Traceback (most recent call last):
+  File "D:\project\src\api\chatbot.py", line 93, in chat
+    response = client.messages.create(
+  File "C:\Users\Areej\AppData\Roaming\Python\Python39\site-packages\anthropic\_utils\_utils.py", line 294, in wrapper
+    return func(*args, **kwargs)
+  File "C:\Users\Areej\AppData\Roaming\Python\Python39\site-packages\anthropic\resources\messages\messages.py", line 1003, in create
+    return self._post(
+  File "C:\Users\Areej\AppData\Roaming\Python\Python39\site-packages\anthropic\_base_client.py", line 1374, in post
+    return cast(ResponseT, self.request(cast_to, opts, stream=stream, stream_cls=stream_cls))
+  File "C:\Users\Areej\AppData\Roaming\Python\Python39\site-packages\anthropic\_base_client.py", line 1064, in request
+    request = self._build_request(options, retries_taken=retries_taken)
+  File "C:\Users\Areej\AppData\Roaming\Python\Python39\site-packages\anthropic\_base_client.py", line 522, in _build_request
+    headers = self._build_headers(options, retries_taken=retries_taken)
+  File "C:\Users\Areej\AppData\Roaming\Python\Python39\site-packages\anthropic\_base_client.py", line 452, in _build_headers
+    self._validate_headers(headers_dict, custom_headers)
+  File "C:\Users\Areej\AppData\Roaming\Python\Python39\site-packages\anthropic\_client.py", line 385, in _validate_headers
+    raise TypeError(
+TypeError: "Could not resolve authentication method. Expected one of api_key, auth_token, or credentials to be set. Or for one of the `X-Api-Key` or `Authorization` headers to be explicitly omitted"
+2026-05-11 03:11:24,590 - ERROR - Chat error: "Could not resolve authentication method. Expected one of api_key, auth_token, or credentials to be set. Or for one of the `X-Api-Key` or `Authorization` headers to be explicitly omitted"
+Traceback (most recent call last):
+  File "D:\project\src\api\chatbot.py", line 93, in chat
+    response = client.messages.create(
+  File "C:\Users\Areej\AppData\Roaming\Python\Python39\site-packages\anthropic\_utils\_utils.py", line 294, in wrapper
+    return func(*args, **kwargs)
+  File "C:\Users\Areej\AppData\Roaming\Python\Python39\site-packages\anthropic\resources\messages\messages.py", line 1003, in create
+    return self._post(
+  File "C:\Users\Areej\AppData\Roaming\Python\Python39\site-packages\anthropic\_base_client.py", line 1374, in post
+    return cast(ResponseT, self.request(cast_to, opts, stream=stream, stream_cls=stream_cls))
+  File "C:\Users\Areej\AppData\Roaming\Python\Python39\site-packages\anthropic\_base_client.py", line 1064, in request
+    request = self._build_request(options, retries_taken=retries_taken)
+  File "C:\Users\Areej\AppData\Roaming\Python\Python39\site-packages\anthropic\_base_client.py", line 522, in _build_request
+    headers = self._build_headers(options, retries_taken=retries_taken)
+  File "C:\Users\Areej\AppData\Roaming\Python\Python39\site-packages\anthropic\_base_client.py", line 452, in _build_headers
+    self._validate_headers(headers_dict, custom_headers)
+  File "C:\Users\Areej\AppData\Roaming\Python\Python39\site-packages\anthropic\_client.py", line 385, in _validate_headers
+    raise TypeError(
+TypeError: "Could not resolve authentication method. Expected one of api_key, auth_token, or credentials to be set. Or for one of the `X-Api-Key` or `Authorization` headers to be explicitly omitted"
+2026-05-11 03:13:03,100 - ERROR - Chat error: "Could not resolve authentication method. Expected one of api_key, auth_token, or credentials to be set. Or for one of the `X-Api-Key` or `Authorization` headers to be explicitly omitted"
+Traceback (most recent call last):
+  File "D:\project\src\api\chatbot.py", line 93, in chat
+    response = client.messages.create(
+  File "C:\Users\Areej\AppData\Roaming\Python\Python39\site-packages\anthropic\_utils\_utils.py", line 294, in wrapper
+    return func(*args, **kwargs)
+  File "C:\Users\Areej\AppData\Roaming\Python\Python39\site-packages\anthropic\resources\messages\messages.py", line 1003, in create
+    return self._post(
+  File "C:\Users\Areej\AppData\Roaming\Python\Python39\site-packages\anthropic\_base_client.py", line 1374, in post
+    return cast(ResponseT, self.request(cast_to, opts, stream=stream, stream_cls=stream_cls))
+  File "C:\Users\Areej\AppData\Roaming\Python\Python39\site-packages\anthropic\_base_client.py", line 1064, in request
+    request = self._build_request(options, retries_taken=retries_taken)
+  File "C:\Users\Areej\AppData\Roaming\Python\Python39\site-packages\anthropic\_base_client.py", line 522, in _build_request
+    headers = self._build_headers(options, retries_taken=retries_taken)
+  File "C:\Users\Areej\AppData\Roaming\Python\Python39\site-packages\anthropic\_base_client.py", line 452, in _build_headers
+    self._validate_headers(headers_dict, custom_headers)
+  File "C:\Users\Areej\AppData\Roaming\Python\Python39\site-packages\anthropic\_client.py", line 385, in _validate_headers
+    raise TypeError(
+TypeError: "Could not resolve authentication method. Expected one of api_key, auth_token, or credentials to be set. Or for one of the `X-Api-Key` or `Authorization` headers to be explicitly omitted"
+2026-05-11 03:26:03,624 - INFO - HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
+2026-05-11 03:26:12,989 - INFO - HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
+2026-05-11 03:26:21,205 - INFO - HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
+2026-05-11 03:26:21,212 - INFO - Groq Chat OK | input='hi'
+2026-05-11 03:27:05,913 - INFO - HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
+2026-05-11 03:27:05,915 - INFO - Groq Chat OK | input='How are you'
+2026-05-11 03:27:57,182 - INFO - HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
+2026-05-11 03:28:10,463 - INFO - HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
+2026-05-11 03:28:25,652 - INFO - HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
+2026-05-11 03:28:35,780 - INFO - HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
+2026-05-11 03:44:06,921 - INFO - HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
+2026-05-11 03:44:39,524 - INFO - HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
+2026-05-11 03:52:01,392 - INFO - HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
+2026-05-11 03:55:07,662 - INFO - HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
+2026-05-11 04:06:25,730 - INFO - HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
+2026-05-11 04:06:39,325 - INFO - HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
+2026-05-11 04:06:39,328 - INFO - Groq Chat OK | input='hi'

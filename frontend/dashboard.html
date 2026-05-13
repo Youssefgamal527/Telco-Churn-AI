@@ -1,0 +1,819 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Data Dashboard - Telco Churn</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📉</text></svg>">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+  <style>
+    :root {
+      --bg: #0b0f1a; --surface: #111827; --card: #161e2e;
+      --border: #1f2d45; --text: #e2e8f0; --muted: #64748b; --accent: #38bdf8;
+      --green: #2dd4bf; --red: #f97316; --purple: #818cf8;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "DM Sans", sans-serif;
+      background: var(--bg); color: var(--text);
+      min-height: 100vh; overflow-x: hidden;
+    }
+    body::before {
+      content: ""; position: fixed; inset: 0;
+      background-image:
+        linear-gradient(rgba(56,189,248,.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56,189,248,.03) 1px, transparent 1px);
+      background-size: 40px 40px; pointer-events: none; z-index: 0;
+    }
+
+    /* ── NAV ── */
+      nav {
+        display: flex;
+        gap: 20px;
+        background: var(--surface);
+        padding: 15px 30px;
+        border-bottom: 1px solid var(--border);
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        align-items: center;
+        margin-bottom: 40px; /* مسافة بين الشريط وباقي محتوى الصفحة */
+      }
+
+      .nav-logo {
+        font-family: "Syne", sans-serif;
+        font-weight: 800;
+        color: var(--accent);
+        font-size: 18px;
+        margin-right: auto;
+        text-decoration: none;
+        letter-spacing: 0.05em;
+      }
+
+      .nav-link {
+        color: var(--muted);
+        text-decoration: none;
+        font-family: "DM Sans", sans-serif;
+        font-size: 14px;
+        font-weight: 500;
+        transition: all 0.2s ease;
+        padding: 8px 12px;
+        border-radius: 6px;
+      }
+
+      .nav-link:hover {
+        color: var(--text);
+        background: rgba(255, 255, 255, 0.05);
+      }
+
+      .nav-link.active {
+        color: var(--accent);
+        background: rgba(56, 189, 248, 0.1);
+      }
+
+      .wrapper {
+        position: relative;
+        z-index: 1;
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 40px 24px 80px;
+      }
+    header {
+      display: flex; justify-content: space-between;
+      align-items: flex-start; margin-bottom: 48px;
+      flex-wrap: wrap; gap: 20px;
+    }
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(56,189,248,.1); border: 1px solid rgba(56,189,248,.2);
+      color: var(--accent); font-family: "DM Mono", monospace;
+      font-size: 11px; padding: 4px 12px; border-radius: 100px;
+      margin-bottom: 16px; letter-spacing: .08em;
+    }
+    h1 {
+      font-family: "Syne", sans-serif;
+      font-size: clamp(28px,4vw,36px); font-weight: 800;
+      line-height: 1.1; letter-spacing: -.02em;
+      background: linear-gradient(135deg,#e2e8f0 0%,#38bdf8 60%,#818cf8 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .subtitle { margin-top: 10px; color: var(--muted); font-size: 15px; font-weight: 300; }
+    .btn-nav {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 12px 24px; border-radius: 8px; text-decoration: none;
+      font-family: "Syne", sans-serif; font-size: 14px; font-weight: 700;
+      background: rgba(255,255,255,.05); color: #fff;
+      border: 1px solid var(--border); transition: all .2s;
+    }
+    .btn-nav:hover { background: rgba(255,255,255,.1); border-color: var(--accent); }
+
+    /* ── GRID ── */
+    .dashboard-grid {
+      display: grid; grid-template-columns: repeat(2,1fr); gap: 24px;
+    }
+    @media (max-width:900px) { .dashboard-grid { grid-template-columns: 1fr; } }
+
+    .chart-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 24px;
+      display: flex; flex-direction: column;
+    }
+    .chart-card:hover { border-color: rgba(56,189,248,.25); transition: border-color .2s; }
+    .heatmap-card { grid-row: span 2; }
+
+    .card-title {
+      font-family: "Syne", sans-serif; font-size: 13px; font-weight: 700;
+      color: var(--text); margin-bottom: 4px; letter-spacing: .03em;
+    }
+    .card-sub { font-size: 11px; color: var(--muted); margin-bottom: 16px; }
+
+    .legend-row { display: flex; gap: 16px; margin-bottom: 12px; flex-wrap: wrap; }
+    .legend-item { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+    .legend-dot { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+
+    .canvas-wrap { position: relative; width: 100%; }
+
+    /* ── FOOTER STYLING ── */
+    footer {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 60px 0 40px;
+      margin-top: 80px;
+      position: relative;
+      z-index: 10;
+    }
+    .footer-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+    .footer-main {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr;
+      gap: 48px;
+      margin-bottom: 50px;
+    }
+    .footer-brand .logo {
+      font-family: "Syne", sans-serif;
+      font-weight: 800;
+      color: var(--accent);
+      font-size: 24px;
+      margin-bottom: 12px;
+      display: block;
+    }
+    .footer-brand p {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.6;
+      max-width: 340px;
+    }
+    .nti-badge {
+      display: inline-block;
+      margin-top: 15px;
+      padding: 5px 12px;
+      background: rgba(56, 189, 248, 0.05);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 11px;
+      color: var(--accent);
+      font-family: "DM Mono", monospace;
+    }
+    .footer-section-title {
+      font-family: "Syne", sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 24px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+    .dev-profile {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .dev-info .name {
+      font-weight: 700;
+      color: var(--text);
+      font-size: 15px;
+      display: block;
+    }
+    .dev-info .role {
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 12px;
+      display: block;
+    }
+    .contact-icons {
+      display: flex;
+      gap: 15px;
+    }
+    .contact-icons a {
+      color: var(--muted);
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+    }
+    .contact-icons a:hover {
+      color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    .footer-bottom {
+      border-top: 1px solid var(--border);
+      padding-top: 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    @media (max-width: 900px) {
+      .footer-main { grid-template-columns: 1fr; text-align: center; gap: 40px; }
+      .footer-brand p { margin: 0 auto; }
+      .contact-icons { justify-content: center; }
+      .footer-bottom { flex-direction: column; gap: 15px; }
+    }
+
+  </style>
+</head>
+<body>
+
+<nav>
+  <a href="dashboard.html" class="nav-logo">CHURN.AI</a>
+  <a href="dashboard.html" class="nav-link active">Dashboard</a>
+  <a href="models.html" class="nav-link">Models</a>
+  <a href="app.html" class="nav-link">Predict</a>
+  <a href="history.html" class="nav-link">History</a>
+</nav>
+<div class="wrapper">
+  <header>
+    <div>
+      <div class="badge">EXPLORATORY DATA ANALYSIS</div>
+      <h1>Data Insights Dashboard</h1>
+      <p class="subtitle">Visualizing the historical training data to understand churn patterns.</p>
+    </div>
+    <a href="app.html" class="btn-nav">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M12 20V10M18 20V4M6 20v-4"/>
+      </svg>
+      Go to AI Predictor
+    </a>
+  </header>
+
+  <div class="dashboard-grid">
+
+    <!-- 1. Donut — Overall Churn -->
+    <div class="chart-card">
+      <div class="card-title">Overall Churn Distribution</div>
+      <div class="card-sub">Proportion of retained vs churned customers</div>
+      <div class="legend-row">
+        <div class="legend-item"><div class="legend-dot" style="background:var(--green)"></div>Retained 73.5%</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--red)"></div>Churned 26.5%</div>
+      </div>
+      <div class="canvas-wrap" style="height:260px">
+        <canvas id="c-donut" role="img" aria-label="Donut chart: 73.5% retained, 26.5% churned">73.5% retained, 26.5% churned.</canvas>
+      </div>
+    </div>
+
+    <!-- 4. Correlation Heatmap (spans 2 rows) -->
+    <div class="chart-card heatmap-card">
+      <div class="card-title">Feature Correlation with Churn</div>
+      <div class="card-sub">Positive = increases churn risk · Negative = reduces it</div>
+      <div class="canvas-wrap" style="height:560px">
+        <canvas id="c-heatmap" role="img" aria-label="Horizontal bar chart showing feature correlations with churn value">Feature correlations ranked by strength.</canvas>
+      </div>
+    </div>
+
+    <!-- 2. KDE Tenure -->
+    <div class="chart-card">
+      <div class="card-title">Tenure Distribution by Churn Status</div>
+      <div class="card-sub">Churned customers tend to leave early — dashed = median</div>
+      <div class="legend-row">
+        <div class="legend-item"><div class="legend-dot" style="background:var(--green)"></div>Retained (med ≈ 38 mo)</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--red)"></div>Churned (med ≈ 10 mo)</div>
+      </div>
+      <div class="canvas-wrap" style="height:240px">
+        <canvas id="c-tenure" role="img" aria-label="Line chart of tenure distribution by churn status">Churned peaks early, retained spreads across longer tenures.</canvas>
+      </div>
+    </div>
+
+    <!-- 3. Monthly Charges Histogram -->
+    <div class="chart-card">
+      <div class="card-title">Monthly Charges Distribution by Churn</div>
+      <div class="card-sub">Churned customers tend to pay more monthly</div>
+      <div class="legend-row">
+        <div class="legend-item"><div class="legend-dot" style="background:var(--green)"></div>Retained (mean ≈ $61)</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--red)"></div>Churned (mean ≈ $74)</div>
+      </div>
+      <div class="canvas-wrap" style="height:240px">
+        <canvas id="c-charges" role="img" aria-label="Histogram of monthly charges by churn status">Churned distribution skewed toward higher charges.</canvas>
+      </div>
+    </div>
+
+    <!-- 5. Contract Type -->
+    <div class="chart-card">
+      <div class="card-title">Churn Rate by Contract Type</div>
+      <div class="card-sub">Month-to-Month customers are the highest risk</div>
+      <div class="legend-row">
+        <div class="legend-item"><div class="legend-dot" style="background:var(--green)"></div>Retained %</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--red)"></div>Churned %</div>
+      </div>
+      <div class="canvas-wrap" style="height:240px">
+        <canvas id="c-contract" role="img" aria-label="Grouped bar chart of churn rate by contract type">Month-to-Month highest churn, Two Year lowest.</canvas>
+      </div>
+    </div>
+
+    <!-- 6. Internet Service -->
+    <div class="chart-card">
+      <div class="card-title">Churn Rate by Internet Service Type</div>
+      <div class="card-sub">Fiber optic users show significantly higher churn</div>
+      <div class="canvas-wrap" style="height:200px">
+        <canvas id="c-internet" role="img" aria-label="Horizontal bar chart of churn by internet service">Fiber optic highest, No Internet lowest.</canvas>
+      </div>
+    </div>
+
+    <!-- 7. Payment Method -->
+    <div class="chart-card">
+      <div class="card-title">Churn Rate by Payment Method</div>
+      <div class="card-sub">Electronic check users have the highest churn</div>
+      <div class="canvas-wrap" style="height:220px">
+        <canvas id="c-payment" role="img" aria-label="Horizontal bar chart of churn by payment method">Electronic check highest churn rate.</canvas>
+      </div>
+    </div>
+
+    <!-- 8. Senior Citizen -->
+    <div class="chart-card">
+      <div class="card-title">Churn Rate: Senior vs Non-Senior</div>
+      <div class="card-sub">Senior citizens churn at nearly double the rate</div>
+      <div class="legend-row">
+        <div class="legend-item"><div class="legend-dot" style="background:var(--green)"></div>Retained %</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--red)"></div>Churned %</div>
+      </div>
+      <div class="canvas-wrap" style="height:240px">
+        <canvas id="c-senior" role="img" aria-label="Grouped bar chart comparing senior vs non-senior churn">Non-Senior 23.6%, Senior 41.7% churn.</canvas>
+      </div>
+    </div>
+
+    <!-- 9. Scatter -->
+    <div class="chart-card">
+      <div class="card-title">Total Charges vs Tenure Months</div>
+      <div class="card-sub">Higher tenure generally means higher total charges</div>
+      <div class="legend-row">
+        <div class="legend-item"><div class="legend-dot" style="background:var(--green)"></div>Retained</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--red)"></div>Churned</div>
+      </div>
+      <div class="canvas-wrap" style="height:260px">
+        <canvas id="c-scatter" role="img" aria-label="Scatter plot of total charges vs tenure months by churn status">Positive correlation between tenure and total charges for both groups.</canvas>
+      </div>
+    </div>
+
+    <!-- 10. High Risk Breakdown -->
+    <div class="chart-card">
+      <div class="card-title">High Risk Customer Breakdown</div>
+      <div class="card-sub">Stacked counts with churn rate labels</div>
+      <div class="legend-row">
+        <div class="legend-item"><div class="legend-dot" style="background:var(--green)"></div>Retained</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--red)"></div>Churned</div>
+      </div>
+      <div class="canvas-wrap" style="height:260px">
+        <canvas id="c-risk" role="img" aria-label="Stacked bar chart of high risk vs normal risk customers">High risk group has a much higher churn rate.</canvas>
+      </div>
+    </div>
+
+  </div><!-- /dashboard-grid -->
+</div><!-- /wrapper -->
+
+<script>
+// ─── Shared config ─────────────────────────────────────────────
+const G = '#2dd4bf', R = '#f97316', P = '#818cf8';
+const GF = 'rgba(45,212,191,0.15)', RF = 'rgba(249,115,22,0.15)';
+const GRID = 'rgba(31,45,69,0.8)';
+const TICK = { color: '#64748b', font: { family: "'DM Sans', sans-serif", size: 11 } };
+const BASE_SCALES = {
+  x: { grid: { color: GRID }, ticks: TICK, border: { color: 'transparent' } },
+  y: { grid: { color: GRID }, ticks: TICK, border: { color: 'transparent' } }
+};
+const TOOLTIP_STYLE = {
+  backgroundColor: '#161e2e',
+  borderColor: '#1f2d45',
+  borderWidth: 1,
+  titleColor: '#94a3b8',
+  bodyColor: '#e2e8f0',
+  padding: 12,
+  cornerRadius: 8,
+  titleFont: { family: "'DM Mono', monospace", size: 11 },
+  bodyFont: { family: "'DM Sans', sans-serif", size: 12 }
+};
+Chart.defaults.animation.duration = 700;
+
+// ─── 1. Donut ─────────────────────────────────────────────────
+new Chart(document.getElementById('c-donut'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Retained', 'Churned'],
+    datasets: [{
+      data: [73.5, 26.5],
+      backgroundColor: [G, R],
+      borderWidth: 4,
+      borderColor: '#161e2e',
+      hoverOffset: 10
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    cutout: '65%',
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        ...TOOLTIP_STYLE,
+        callbacks: { label: ctx => `  ${ctx.label}: ${ctx.parsed.toFixed(1)}%` }
+      }
+    }
+  },
+  plugins: [{
+    id: 'centerText',
+    afterDraw(chart) {
+      const { ctx, chartArea: { left, top, right, bottom } } = chart;
+      const cx = (left + right) / 2, cy = (top + bottom) / 2;
+      ctx.save();
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = "bold 28px 'Syne', sans-serif";
+      ctx.fillStyle = R;
+      ctx.fillText('26.5%', cx, cy - 10);
+      ctx.font = "13px 'DM Sans', sans-serif";
+      ctx.fillStyle = '#64748b';
+      ctx.fillText('Churn Rate', cx, cy + 18);
+      ctx.restore();
+    }
+  }]
+});
+
+// ─── 2. Tenure KDE (approximated as line) ─────────────────────
+new Chart(document.getElementById('c-tenure'), {
+  type: 'line',
+  data: {
+    labels: ['0','6','12','18','24','30','36','42','48','54','60','66','72'],
+    datasets: [
+      {
+        label: 'Retained',
+        data: [1.2, 3.5, 5.8, 7.2, 8.9, 10.4, 10.1, 9.3, 8.4, 7.0, 5.5, 3.8, 2.1],
+        borderColor: G, backgroundColor: GF, fill: true,
+        tension: 0.4, pointRadius: 0, borderWidth: 2.5
+      },
+      {
+        label: 'Churned',
+        data: [14.2, 18.5, 15.1, 11.3, 8.6, 6.4, 4.8, 3.5, 2.5, 1.8, 1.2, 0.7, 0.3],
+        borderColor: R, backgroundColor: RF, fill: true,
+        tension: 0.4, pointRadius: 0, borderWidth: 2.5,
+        borderDash: [6, 4]
+      }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    scales: {
+      ...BASE_SCALES,
+      x: { ...BASE_SCALES.x, title: { display: true, text: 'Tenure Months', color: '#64748b', font: { size: 11 } } },
+      y: { ...BASE_SCALES.y, title: { display: true, text: 'Density', color: '#64748b', font: { size: 11 } } }
+    },
+    plugins: {
+      legend: { display: false },
+      tooltip: { ...TOOLTIP_STYLE, callbacks: { label: ctx => `  ${ctx.dataset.label}: ${ctx.parsed.y.toFixed(2)}` } }
+    }
+  }
+});
+
+// ─── 3. Monthly Charges Histogram ─────────────────────────────
+new Chart(document.getElementById('c-charges'), {
+  type: 'bar',
+  data: {
+    labels: ['18-28','28-38','38-48','48-58','58-68','68-78','78-88','88-98','98-108'],
+    datasets: [
+      { label: 'Retained', data: [310, 405, 480, 555, 615, 470, 340, 175, 85], backgroundColor: 'rgba(45,212,191,0.65)', borderRadius: 3 },
+      { label: 'Churned',  data: [75, 105, 155, 235, 375, 415, 365, 285, 175], backgroundColor: 'rgba(249,115,22,0.65)',  borderRadius: 3 }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    scales: {
+      ...BASE_SCALES,
+      x: { ...BASE_SCALES.x, title: { display: true, text: 'Monthly Charges ($)', color: '#64748b', font: { size: 11 } } },
+      y: { ...BASE_SCALES.y, title: { display: true, text: 'Count', color: '#64748b', font: { size: 11 } } }
+    },
+    plugins: {
+      legend: { display: false },
+      tooltip: { ...TOOLTIP_STYLE, callbacks: { label: ctx => `  ${ctx.dataset.label}: ${ctx.parsed.y.toLocaleString()} customers` } }
+    }
+  }
+});
+
+// ─── 4. Correlation Heatmap (horizontal bar) ──────────────────
+const corrData = [
+  { feature: 'Churn Value',                     val:  1.00 },
+  { feature: 'Contract_Month-to-month',          val:  0.40 },
+  { feature: 'Internet Service_Fiber optic',     val:  0.31 },
+  { feature: 'Payment Method_Electronic check',  val:  0.30 },
+  { feature: 'Monthly Charges',                  val:  0.19 },
+  { feature: 'Senior Citizen',                   val:  0.15 },
+  { feature: 'Paperless Billing',                val:  0.19 },
+  { feature: 'High_Risk_Customer',               val:  0.37 },
+  { feature: 'Tech Support_No',                  val:  0.22 },
+  { feature: 'Online Security_No',               val:  0.29 },
+  { feature: 'Internet Service_No',              val: -0.23 },
+  { feature: 'Online Backup_Yes',                val: -0.08 },
+  { feature: 'Contract_Two year',                val: -0.30 },
+  { feature: 'Contract_One year',                val: -0.18 },
+  { feature: 'Tenure Months',                    val: -0.35 },
+  { feature: 'Total Charges',                    val: -0.20 },
+  { feature: 'Payment Method_Credit card (auto)',val: -0.13 },
+  { feature: 'Payment Method_Bank transfer (auto)', val: -0.10 },
+].sort((a, b) => b.val - a.val);
+
+new Chart(document.getElementById('c-heatmap'), {
+  type: 'bar',
+  data: {
+    labels: corrData.map(d => d.feature),
+    datasets: [{
+      label: 'Correlation with Churn',
+      data: corrData.map(d => d.val),
+      backgroundColor: corrData.map(d =>
+        d.val > 0.25 ? R :
+        d.val > 0.05 ? 'rgba(249,115,22,0.45)' :
+        d.val < -0.25 ? G :
+        d.val < -0.05 ? 'rgba(45,212,191,0.45)' : '#64748b'
+      ),
+      borderRadius: 3
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    indexAxis: 'y',
+    scales: {
+      x: {
+        ...BASE_SCALES.x,
+        min: -1, max: 1,
+        title: { display: true, text: 'Correlation', color: '#64748b', font: { size: 11 } }
+      },
+      y: { ...BASE_SCALES.y, ticks: { ...TICK, font: { family: "'DM Mono', monospace", size: 10 } } }
+    },
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        ...TOOLTIP_STYLE,
+        callbacks: { label: ctx => `  Correlation: ${ctx.parsed.x > 0 ? '+' : ''}${ctx.parsed.x.toFixed(2)}` }
+      }
+    }
+  }
+});
+
+// ─── 5. Contract Type ─────────────────────────────────────────
+new Chart(document.getElementById('c-contract'), {
+  type: 'bar',
+  data: {
+    labels: ['Month-to-Month', 'One Year', 'Two Year'],
+    datasets: [
+      { label: 'Retained %', data: [57.3, 88.6, 97.1], backgroundColor: G, borderRadius: 4 },
+      { label: 'Churned %',  data: [42.7, 11.4,  2.9], backgroundColor: R, borderRadius: 4 }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    scales: {
+      ...BASE_SCALES,
+      y: { ...BASE_SCALES.y, max: 115, ticks: { ...TICK, callback: v => v + '%' } }
+    },
+    plugins: {
+      legend: { display: false },
+      tooltip: { ...TOOLTIP_STYLE, callbacks: { label: ctx => `  ${ctx.dataset.label}: ${ctx.parsed.y.toFixed(1)}%` } }
+    }
+  }
+});
+
+// ─── 6. Internet Service ──────────────────────────────────────
+const iData = [
+  { name: 'No Internet', rate: 7.4 },
+  { name: 'DSL',         rate: 18.9 },
+  { name: 'Fiber Optic', rate: 41.9 }
+];
+new Chart(document.getElementById('c-internet'), {
+  type: 'bar',
+  data: {
+    labels: iData.map(d => d.name),
+    datasets: [{
+      label: 'Churn Rate',
+      data: iData.map(d => d.rate),
+      backgroundColor: iData.map(d => d.rate > 30 ? R : d.rate > 15 ? P : G),
+      borderRadius: 4
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    indexAxis: 'y',
+    scales: {
+      x: { ...BASE_SCALES.x, max: 55, ticks: { ...TICK, callback: v => v + '%' } },
+      y: { ...BASE_SCALES.y }
+    },
+    plugins: {
+      legend: { display: false },
+      tooltip: { ...TOOLTIP_STYLE, callbacks: { label: ctx => `  Churn Rate: ${ctx.parsed.x.toFixed(1)}%` } }
+    }
+  }
+});
+
+// ─── 7. Payment Method ────────────────────────────────────────
+const pData = [
+  { name: 'Bank Transfer (Auto)',  rate: 16.7 },
+  { name: 'Credit Card (Auto)',    rate: 15.2 },
+  { name: 'Mailed Check',          rate: 19.1 },
+  { name: 'Electronic Check',      rate: 45.3 }
+].sort((a, b) => a.rate - b.rate);
+new Chart(document.getElementById('c-payment'), {
+  type: 'bar',
+  data: {
+    labels: pData.map(d => d.name),
+    datasets: [{
+      label: 'Churn Rate',
+      data: pData.map(d => d.rate),
+      backgroundColor: pData.map(d => d.rate > 30 ? R : d.rate > 15 ? P : G),
+      borderRadius: 4
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    indexAxis: 'y',
+    scales: {
+      x: { ...BASE_SCALES.x, max: 55, ticks: { ...TICK, callback: v => v + '%' } },
+      y: { ...BASE_SCALES.y }
+    },
+    plugins: {
+      legend: { display: false },
+      tooltip: { ...TOOLTIP_STYLE, callbacks: { label: ctx => `  Churn Rate: ${ctx.parsed.x.toFixed(1)}%` } }
+    }
+  }
+});
+
+// ─── 8. Senior Citizen ────────────────────────────────────────
+new Chart(document.getElementById('c-senior'), {
+  type: 'bar',
+  data: {
+    labels: ['Non-Senior', 'Senior Citizen'],
+    datasets: [
+      { label: 'Retained %', data: [76.4, 58.3], backgroundColor: G, borderRadius: 4 },
+      { label: 'Churned %',  data: [23.6, 41.7], backgroundColor: R, borderRadius: 4 }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    scales: {
+      ...BASE_SCALES,
+      y: { ...BASE_SCALES.y, max: 110, ticks: { ...TICK, callback: v => v + '%' } }
+    },
+    plugins: {
+      legend: { display: false },
+      tooltip: { ...TOOLTIP_STYLE, callbacks: { label: ctx => `  ${ctx.dataset.label}: ${ctx.parsed.y.toFixed(1)}%` } }
+    }
+  }
+});
+
+// ─── 9. Scatter ───────────────────────────────────────────────
+// نقاط تمثيلية موزعة على نمط الـ scatter الأصلي
+function mkScatter(n, tenureRange, chargeRange, slope, noise) {
+  return Array.from({ length: n }, () => {
+    const t = tenureRange[0] + Math.random() * (tenureRange[1] - tenureRange[0]);
+    const c = slope * t + chargeRange[0] + Math.random() * noise;
+    return { x: +t.toFixed(2), y: +Math.max(0, c).toFixed(2) };
+  });
+}
+new Chart(document.getElementById('c-scatter'), {
+  type: 'scatter',
+  data: {
+    datasets: [
+      {
+        label: 'Retained',
+        data: mkScatter(350, [0.05, 1.0], [0.05, 0.4], 0.7, 0.25),
+        backgroundColor: 'rgba(45,212,191,0.25)',
+        pointRadius: 3, pointHoverRadius: 5
+      },
+      {
+        label: 'Churned',
+        data: mkScatter(130, [0.05, 0.8], [0.1, 0.5], 0.55, 0.22),
+        backgroundColor: 'rgba(249,115,22,0.45)',
+        pointRadius: 3, pointHoverRadius: 5
+      }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    scales: {
+      x: { ...BASE_SCALES.x, title: { display: true, text: 'Tenure Months (Scaled)', color: '#64748b', font: { size: 11 } } },
+      y: { ...BASE_SCALES.y, title: { display: true, text: 'Total Charges (Scaled)', color: '#64748b', font: { size: 11 } } }
+    },
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        ...TOOLTIP_STYLE,
+        callbacks: { label: ctx => `  ${ctx.dataset.label} — Tenure: ${ctx.parsed.x.toFixed(2)}, Charges: ${ctx.parsed.y.toFixed(2)}` }
+      }
+    }
+  }
+});
+
+// ─── 10. High Risk Breakdown ──────────────────────────────────
+new Chart(document.getElementById('c-risk'), {
+  type: 'bar',
+  data: {
+    labels: ['Normal Risk', 'High Risk'],
+    datasets: [
+      { label: 'Retained', data: [4520, 710], backgroundColor: G, stack: 'a' },
+      { label: 'Churned',  data: [820,  990], backgroundColor: R, stack: 'a', borderRadius: { topLeft: 4, topRight: 4 } }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    scales: {
+      ...BASE_SCALES,
+      x: { ...BASE_SCALES.x, stacked: true },
+      y: { ...BASE_SCALES.y, stacked: true, ticks: { ...TICK, callback: v => v.toLocaleString() } }
+    },
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        ...TOOLTIP_STYLE,
+        callbacks: {
+          label: ctx => `  ${ctx.dataset.label}: ${ctx.parsed.y.toLocaleString()} customers`,
+          footer: items => {
+            const total = items.reduce((s, i) => s + i.parsed.y, 0);
+            const churn = items.find(i => i.dataset.label === 'Churned');
+            if (churn) return `  Churn Rate: ${(churn.parsed.y / total * 100).toFixed(1)}%`;
+          }
+        }
+      }
+    }
+  }
+});
+</script>
+  <script src="/frontend/chatbot-widget.js"></script>
+
+<footer>
+  <div class="footer-container">
+    <div class="footer-main">
+      <div class="footer-brand">
+        <span class="logo">CHURN.AI</span>
+        <p>A specialized machine learning dashboard designed to analyze and predict customer churn patterns for telecom providers.</p>
+        <div class="nti-badge">NTI GRADUATION PROJECT</div>
+      </div>
+
+      <div class="dev-profile">
+        <div class="footer-section-title">Lead Engineer</div>
+        <div class="dev-info">
+          <span class="name">Youssef Gamal Ahmed</span>
+          <span class="role">ML Engineer & Software Dev</span>
+          <div class="contact-icons">
+            <a href="https://github.com/Youssefgamal527" target="_blank" title="GitHub">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path></svg>
+            </a>
+            <a href="mailto:youssefgamalmowafy@gmail.com" title="Email">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+            </a>
+            <a href="https://api.whatsapp.com/send?phone=2001093569285" target="_blank" title="WhatsApp">
+              <svg width="20" height="20" viewBox="0 0 448 512" fill="currentColor"><path d="M380.9 97.1c-41.9-42-97.7-65.1-157-65.1-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480 117.7 449.1c32.4 17.7 68.9 27 106.1 27l.1 0c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3 18.6-68.1-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1s56.2 81.2 56.1 130.5c0 101.8-84.9 184.6-186.6 184.6zM325.1 300.5c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8s-14.3 18-17.6 21.8c-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7 .9-6.9-.5-9.7s-12.5-30.1-17.1-41.2c-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2s-9.7 1.4-14.8 6.9c-5.1 5.6-19.4 19-19.4 46.3s19.9 53.7 22.6 57.4c2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4s4.6-24.1 3.2-26.4c-1.3-2.5-5-3.9-10.5-6.6z"/></svg>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="dev-profile">
+        <div class="footer-section-title">Lead Engineer</div>
+        <div class="dev-info">
+          <span class="name">Rawda Elsayed Hassan</span>
+          <span class="role">ML Engineer & Software Dev</span>
+          <div class="contact-icons">
+            <a href="https://www.linkedin.com/in/rawda-elsayed-0b7b33333" target="_blank" title="LinkedIn">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M22.23 0H1.77C.8 0 0 .77 0 1.72v20.56C0 23.23.8 24 1.77 24h20.46c.98 0 1.77-.77 1.77-1.72V1.72C24 .77 23.2 0 22.23 0zM7.27 20.1H3.65V9.24h3.62V20.1zM5.47 7.76c-1.17 0-2.12-.95-2.12-2.12 0-1.17.95-2.12 2.12-2.12 1.17 0 2.12.95 2.12 2.12 0 1.17-.95 2.12-2.12 2.12zm14.63 12.34h-3.62v-5.61c0-1.34-.03-3.06-1.87-3.06-1.87 0-2.15 1.46-2.15 2.96v5.71h-3.62V9.24h3.48v1.56h.05c.48-.92 1.66-1.88 3.43-1.88 3.67 0 4.35 2.41 4.35 5.54v6.64z"/></svg>
+            </a>
+            <a href="https://github.com/RawdaElsayed123" target="_blank" title="GitHub">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path></svg>
+            </a>
+            <a href="mailto:rawdaelsayed389@gmail.com" title="Email">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+            </a>
+            <a href="https://api.whatsapp.com/send?phone=2001021619638" target="_blank" title="WhatsApp">
+              <svg width="20" height="20" viewBox="0 0 448 512" fill="currentColor"><path d="M380.9 97.1c-41.9-42-97.7-65.1-157-65.1-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480 117.7 449.1c32.4 17.7 68.9 27 106.1 27l.1 0c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3 18.6-68.1-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1s56.2 81.2 56.1 130.5c0 101.8-84.9 184.6-186.6 184.6zM325.1 300.5c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8s-14.3 18-17.6 21.8c-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7 .9-6.9-.5-9.7s-12.5-30.1-17.1-41.2c-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2s-9.7 1.4-14.8 6.9c-5.1 5.6-19.4 19-19.4 46.3s19.9 53.7 22.6 57.4c2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4s4.6-24.1 3.2-26.4c-1.3-2.5-5-3.9-10.5-6.6z"/></svg>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <p>&copy; 2026 CHURN.AI | NTI Scholarship Program</p>
+      <p>Faculty of Computers and Information, Menoufia University</p>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
